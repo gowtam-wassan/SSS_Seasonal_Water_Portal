@@ -6,30 +6,32 @@ export function initSplashScreen(map) {
   const splash = document.getElementById("portal-splash");
   if (!splash) return;
 
-  const minShowMs = 900;
-  const maxShowMs = 3200;
+  const minShowMs = 600;
+  const maxShowMs = 1800;
   const start = Date.now();
   let dismissed = false;
 
-  const hideSplash = () => {
+  const hideSplash = (immediate = false) => {
     if (dismissed) return;
     dismissed = true;
     const elapsed = Date.now() - start;
-    const wait = Math.max(0, minShowMs - elapsed);
+    const wait = immediate ? 0 : Math.max(0, minShowMs - elapsed);
     setTimeout(() => {
       splash.classList.add("portal-splash--hidden");
-      setTimeout(() => splash.remove(), 500);
+      setTimeout(() => splash.remove(), 450);
     }, wait);
   };
+
+  splash.addEventListener("click", () => hideSplash(true));
 
   if (map) {
     if (map.loaded()) {
       hideSplash();
     } else {
-      map.once("load", hideSplash);
+      map.once("load", () => hideSplash());
     }
   }
-  setTimeout(hideSplash, maxShowMs);
+  setTimeout(() => hideSplash(true), maxShowMs);
 }
 
 export function initMethodologyModal() {
@@ -156,3 +158,4 @@ export function initMethodologyModal() {
     document.getElementById("meth-close-btn")?.addEventListener("click", () => modal.remove());
   });
 }
+

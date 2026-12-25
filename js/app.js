@@ -12,7 +12,7 @@ import { LayerCatalog } from "./layer-catalog.js?v=19";
 import { LayerManager } from "./layer-manager.js?v=21";
 import { LocationFilter } from "./location-filter.js?v=31";
 import { initMap } from "./map.js?v=19";
-import { initMethodologyModal, initSplashScreen } from "./methodology.js?v=30";
+import { initMethodologyModal, initSplashScreen } from "./methodology.js?v=32";
 import { showToast } from "./notifications.js";
 import { initCoordinateJump } from "./search.js";
 import { TaskManager } from "./task-manager.js";

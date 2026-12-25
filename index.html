@@ -26,7 +26,7 @@
   <div id="portal-splash" class="portal-splash" role="status" aria-label="Loading Sri Sathya Sai District Seasonal Water Analysis">
     <div class="portal-splash__card">
       <div class="portal-splash__logo">
-        <img src="logo.png" alt="Sri Sathya Sai District Logo" />
+        <img src="logo.png" width="72" height="72" alt="Sri Sathya Sai District Logo" />
       </div>
       <h1 class="portal-splash__title">Sri Sathya Sai District</h1>
       <p class="portal-splash__subtitle">Seasonal Water Analysis</p>
@@ -47,7 +47,7 @@
           <i data-lucide="menu"></i>
         </button>
         <div class="brand-logo" title="SSS Water GIS Portal" aria-label="SSS Water GIS Portal">
-          <img src="logo.png" alt="SSS Water GIS Portal Logo" />
+          <img src="logo.png" width="32" height="32" alt="SSS Water GIS Portal Logo" />
         </div>
         <span class="brand-title">SSS Water GIS Portal</span>
       </div>
@@ -317,7 +317,17 @@
   <script src="assets/vendor/node_modules/maplibre-gl/dist/maplibre-gl.js"></script>
   <script src="assets/vendor/node_modules/jspdf/dist/jspdf.umd.min.js"></script>
   <script src="assets/vendor/node_modules/lucide/dist/umd/lucide.min.js"></script>
-  <script type="module" src="js/app.js?v=31"></script>
+  <script>
+    // Failsafe: ensure splash never blocks mobile even if a script is slow
+    setTimeout(function () {
+      var sp = document.getElementById("portal-splash");
+      if (sp) {
+        sp.classList.add("portal-splash--hidden");
+        setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 450);
+      }
+    }, 2200);
+  </script>
+  <script type="module" src="js/app.js?v=32"></script>
 </body>
 
 </html>
