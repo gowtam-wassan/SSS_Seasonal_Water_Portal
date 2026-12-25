@@ -7,11 +7,12 @@ import { AreaSelectionManager } from "./area-selection.js?v=12";
 import { initBasemapSwitcher } from "./basemaps.js";
 import { ClimateProfilePanel } from "./climate-profile.js?v=19";
 import { DrawingManager } from "./drawing.js?v=12";
-import { initExportPanel } from "./export.js?v=19";
+import { initExportPanel } from "./export.js?v=29";
 import { LayerCatalog } from "./layer-catalog.js?v=19";
 import { LayerManager } from "./layer-manager.js?v=21";
-import { LocationFilter } from "./location-filter.js?v=19";
+import { LocationFilter } from "./location-filter.js?v=31";
 import { initMap } from "./map.js?v=19";
+import { initMethodologyModal, initSplashScreen } from "./methodology.js?v=30";
 import { showToast } from "./notifications.js";
 import { initCoordinateJump } from "./search.js";
 import { TaskManager } from "./task-manager.js";
@@ -135,20 +136,37 @@ function formatFeaturePopup(layerId, props) {
     }
   };
 
+  const addAcres = (label, key) => {
+    const val = props?.[key];
+    if (val !== null && val !== undefined && !isNaN(Number(val))) {
+      const ac = (Number(val) * 2.47105381).toFixed(2);
+      rows.push(`<tr><td style="padding:2px 8px 2px 0;color:#5c6575;">${label}</td><td style="padding:2px 0;font-weight:600;">${ac} ac</td></tr>`);
+    }
+  };
+
   if (layerId.includes("mandal_boundaries")) {
     add("Block / Mandal", "Sub_Distri");
     add("Population", "Total_Popu");
     add("Households", "Total_Numb");
-    add("Geog. Area (ha)", "Total_Geog");
-    add("Net Sown Area", "Net_Area_S");
-    add("Irrigated Area", "Area_Irrig");
+    addAcres("Geog. Area", "Total_Geog");
+    addAcres("Net Sown Area", "Net_Area_S");
+    addAcres("Irrigated Area", "Area_Irrig");
   } else if (layerId.includes("village_boundaries")) {
     add("Village", "village");
     add("Block / Mandal", "subdistric");
     add("Gram Panchayat", "gram_panch");
     add("Population", "total_popu");
     add("Households", "total_hous");
-    add("Geog. Area (ha)", "total_geog");
+    addAcres("Geog. Area", "total_geog");
+    const ws = window.portalFilter?.getVillageWaterStats(props);
+    if (ws) {
+      const toAc = (ha) => (ha * 2.47105381).toFixed(2);
+      rows.push(`<tr><td colspan="2" style="padding:6px 0 2px;font-weight:700;color:#0369a1;border-top:1px solid #e5e7eb;">Seasonal Water Area (2026)</td></tr>`);
+      rows.push(`<tr><td style="padding:2px 8px 2px 0;color:#5c6575;">Kharif Water</td><td style="padding:2px 0;font-weight:600;">${toAc(ws.kharif_ha)} ac</td></tr>`);
+      rows.push(`<tr><td style="padding:2px 8px 2px 0;color:#5c6575;">Kharif &amp; Rabi</td><td style="padding:2px 0;font-weight:600;">${toAc(ws.kharif_rabi_ha)} ac</td></tr>`);
+      rows.push(`<tr><td style="padding:2px 8px 2px 0;color:#5c6575;">Kharif, Rabi &amp; Zaid</td><td style="padding:2px 0;font-weight:600;">${toAc(ws.zaid_ha)} ac</td></tr>`);
+      rows.push(`<tr><td style="padding:2px 8px 2px 0;color:#18244c;font-weight:600;">Total Water</td><td style="padding:2px 0;font-weight:700;color:#0369a1;">${toAc(ws.total_ha)} ac</td></tr>`);
+    }
   } else if (layerId.includes("sss_recharge_map")) {
     add("Recharge Potential", "Recharge_L");
     add("Village", "village");
@@ -165,7 +183,7 @@ function formatFeaturePopup(layerId, props) {
   } else if (layerId.includes("reservoirs")) {
     add("Reservoir", "setname");
     add("Agency", "agency_nam");
-    add("Area (ha)", "area_ha");
+    addAcres("Area", "area_ha");
   } else if (layerId.includes("dams")) {
     add("Dam Name", "Name_of_Da");
     add("River", "River");
@@ -191,7 +209,7 @@ function formatFeaturePopup(layerId, props) {
     add("Command Area", "Name_of_Co");
     add("Type", "Type");
     add("Status", "Status");
-    add("Area (ha)", "Area__ha_");
+    addAcres("Area", "Area__ha_");
   } else if (layerId.includes("drainage_lines")) {
     add("Stream Order", "ORDER");
     add("Type", "stream_typ");
@@ -228,6 +246,9 @@ document.addEventListener("DOMContentLoaded", () => {
       mapEl.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center;color:#18244c;"><div><h3>Map library failed to load</h3><p>${err.message} Check your internet connection or CDN access (cdn.jsdelivr.net).</p></div></div>`;
     }
   }
+
+  initSplashScreen(map);
+  initMethodologyModal();
 
   updateConnectionStatus();
 

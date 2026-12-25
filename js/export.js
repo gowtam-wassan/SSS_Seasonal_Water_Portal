@@ -142,7 +142,28 @@ async function captureMapCanvas(map) {
   });
 }
 
-function composeCartographicCanvas({ map, mapCanvas, layerManager, width, height, title }) {
+let cachedLogoImage = undefined;
+
+function loadLogoImage() {
+  if (cachedLogoImage !== undefined) {
+    return Promise.resolve(cachedLogoImage);
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      cachedLogoImage = img;
+      resolve(img);
+    };
+    img.onerror = () => {
+      cachedLogoImage = null;
+      resolve(null);
+    };
+    img.src = "logo.png";
+  });
+}
+
+async function composeCartographicCanvas({ map, mapCanvas, layerManager, width, height, title }) {
   const out = document.createElement("canvas");
   out.width = width;
   out.height = height;
@@ -229,6 +250,28 @@ function composeCartographicCanvas({ map, mapCanvas, layerManager, width, height
   ctx.strokeStyle = "#18244c";
   ctx.lineWidth = Math.max(1.5, Math.round(2 * sf));
   ctx.strokeRect(mapX, mapY, mapW, mapH);
+
+  // Small logo at bottom-right of the map
+  const logoImg = await loadLogoImage();
+  if (logoImg && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
+    const maxLogoH = Math.round(44 * sf);
+    const ratio = logoImg.naturalWidth / logoImg.naturalHeight;
+    const logoH = maxLogoH;
+    const logoW = Math.round(logoH * ratio);
+    const logoPad = Math.round(5 * sf);
+    const inset = Math.round(10 * sf);
+    const boxW = logoW + logoPad * 2;
+    const boxH = logoH + logoPad * 2;
+    const boxX = mapX + mapW - inset - boxW;
+    const boxY = mapY + mapH - inset - boxH;
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+    ctx.strokeStyle = "rgba(24, 36, 76, 0.35)";
+    ctx.lineWidth = Math.max(1, sf);
+    ctx.strokeRect(boxX, boxY, boxW, boxH);
+    ctx.drawImage(logoImg, boxX + logoPad, boxY + logoPad, logoW, logoH);
+  }
 
   // North Arrow (top-right inside map frame)
   drawNorthArrow(
@@ -357,9 +400,9 @@ function addBlockSummaryPage(doc, mandalFeature, climateSummary, isFirstPage) {
   const blockName = props.Sub_Distri || "District Overview";
   const pop = props.Total_Popu ? Number(props.Total_Popu).toLocaleString("en-IN") : "--";
   const hh = props.Total_Numb ? Number(props.Total_Numb).toLocaleString("en-IN") : "--";
-  const geogHa = props.Total_Geog ? Number(props.Total_Geog).toLocaleString("en-IN") : "--";
-  const netSown = props.Net_Area_S ? Number(props.Net_Area_S).toLocaleString("en-IN") : "--";
-  const irrig = props.Area_Irrig ? Number(props.Area_Irrig).toLocaleString("en-IN") : "--";
+  const geogAc = props.Total_Geog ? Math.round(Number(props.Total_Geog) * 2.47105381).toLocaleString("en-IN") : "--";
+  const netSownAc = props.Net_Area_S ? Math.round(Number(props.Net_Area_S) * 2.47105381).toLocaleString("en-IN") : "--";
+  const irrigAc = props.Area_Irrig ? Math.round(Number(props.Area_Irrig) * 2.47105381).toLocaleString("en-IN") : "--";
 
   doc.setDrawColor(24, 36, 76);
   doc.setLineWidth(0.7);
@@ -387,7 +430,7 @@ function addBlockSummaryPage(doc, mandalFeature, climateSummary, isFirstPage) {
   doc.setTextColor(30, 41, 59);
   doc.text(`Block / Mandal: ${blockName}   |   Population: ${pop}   |   Households: ${hh}`, 16, y);
   y += 7;
-  doc.text(`Geographical Area: ${geogHa} ha   |   Net Sown Area: ${netSown} ha   |   Irrigated Area: ${irrig} ha`, 16, y);
+  doc.text(`Geographical Area: ${geogAc} ac   |   Net Sown Area: ${netSownAc} ac   |   Irrigated Area: ${irrigAc} ac`, 16, y);
   y += 10;
 
   if (climateSummary) {
@@ -469,6 +512,7 @@ export function initExportPanel({ map, layerManager }) {
         <select id="data-layer-select"></select>
       </div>
       <button id="btn-export-data" class="btn-primary" type="button">Download Layer File</button>
+      <button id="btn-export-water-excel" class="btn-primary" type="button" style="margin-top:8px;background:#0369a1;">Village Seasonal Water (Excel / CSV)</button>
     </div>
   `;
 
@@ -593,7 +637,7 @@ export function initExportPanel({ map, layerManager }) {
 
         if (candidateLayers.length === 0) {
           const mapCanvas = await captureMapCanvas(map);
-          const composed = composeCartographicCanvas({
+          const composed = await composeCartographicCanvas({
             map,
             mapCanvas,
             layerManager,
@@ -620,7 +664,7 @@ export function initExportPanel({ map, layerManager }) {
           await waitForMapSettled(map, lyr.type === "vector" ? 900 : 750);
 
           const mapCanvas = await captureMapCanvas(map);
-          const composed = composeCartographicCanvas({
+          const composed = await composeCartographicCanvas({
             map,
             mapCanvas,
             layerManager,
@@ -678,7 +722,7 @@ export function initExportPanel({ map, layerManager }) {
 
     try {
       const mapCanvas = await captureMapCanvas(map);
-      const composed = composeCartographicCanvas({
+      const composed = await composeCartographicCanvas({
         map,
         mapCanvas,
         layerManager,
@@ -710,6 +754,10 @@ export function initExportPanel({ map, layerManager }) {
         6000
       );
     }
+  });
+
+  document.getElementById("btn-export-water-excel")?.addEventListener("click", () => {
+    window.portalFilter?.downloadWaterCsv();
   });
 
   document.getElementById("btn-export-data")?.addEventListener("click", () => {

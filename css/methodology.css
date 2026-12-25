@@ -1,0 +1,467 @@
+/* ==========================================================================
+   Splash Screen & Seasonal Water Methodology Modal
+   ========================================================================== */
+
+.portal-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 20%, #24356b 0%, #18244c 55%, #0f172a 100%);
+  color: #ffffff;
+  padding: 24px;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.portal-splash--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.portal-splash__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 420px;
+  width: 100%;
+  padding: 32px 24px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.portal-splash__logo {
+  width: 88px;
+  height: 88px;
+  border-radius: 16px;
+  background: #ffffff;
+  padding: 6px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.portal-splash__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.portal-splash__title {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+}
+
+.portal-splash__subtitle {
+  margin: 6px 0 4px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #7dd3fc;
+}
+
+.portal-splash__meta {
+  margin: 0 0 20px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.portal-splash__bar {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.portal-splash__bar-fill {
+  width: 45%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #e7bc91);
+  animation: splashProgress 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes splashProgress {
+  from {
+    transform: translateX(-20%);
+    width: 35%;
+  }
+  to {
+    transform: translateX(140%);
+    width: 55%;
+  }
+}
+
+.portal-splash__status {
+  margin-top: 10px;
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Header Methodology Button */
+.nav-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: var(--color-sand);
+}
+
+.nav-pill-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 560px) {
+  .nav-pill-btn span {
+    display: none;
+  }
+  .nav-pill-btn {
+    padding: 0 8px;
+  }
+}
+
+/* Methodology Modal */
+.meth-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.meth-dialog {
+  width: 100%;
+  max-width: 900px;
+  max-height: 90vh;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.meth-hero {
+  background: linear-gradient(135deg, #18244c 0%, #0369a1 100%);
+  color: #ffffff;
+  padding: 20px 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.meth-hero__badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #bae6fd;
+  margin-bottom: 6px;
+}
+
+.meth-hero h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.meth-hero p {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.meth-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.meth-close-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.meth-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.meth-section-title {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #18244c;
+}
+
+.meth-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.meth-step-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.meth-step-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.meth-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #18244c;
+  color: #e7bc91;
+  font-weight: 700;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.meth-step-card h4 {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+.meth-step-card p {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.48;
+  color: #475569;
+}
+
+.meth-classes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.meth-class-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
+  background: #ffffff;
+  border-top: 4px solid #0284c7;
+}
+
+.meth-class-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.meth-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.meth-class-card p {
+  margin: 0;
+  font-size: 0.77rem;
+  line-height: 1.42;
+  color: #475569;
+}
+
+.meth-specs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.meth-spec {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.meth-spec span {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #0369a1;
+  font-weight: 600;
+}
+
+.meth-spec strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.88rem;
+  color: #0c4a6e;
+}
+
+@media (max-width: 720px) {
+  .meth-modal {
+    padding: 8px;
+  }
+  .meth-dialog {
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 10px;
+  }
+  .meth-steps,
+  .meth-classes {
+    grid-template-columns: 1fr;
+  }
+  .meth-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .meth-hero {
+    padding: 14px 16px;
+  }
+  .meth-hero h2 {
+    font-size: 1.05rem;
+  }
+  .meth-hero p {
+    font-size: 0.78rem;
+  }
+  .meth-close-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .meth-body {
+    padding: 14px 16px;
+    gap: 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 480px) {
+  .portal-splash {
+    padding: 16px;
+  }
+  .portal-splash__card {
+    padding: 24px 18px;
+  }
+  .portal-splash__logo {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 14px;
+  }
+  .portal-splash__title {
+    font-size: 1.25rem;
+  }
+  .portal-splash__subtitle {
+    font-size: 0.95rem;
+  }
+}
+
+/* Water Table Modal Mobile */
+.water-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.water-modal__dialog {
+  background: #fff;
+  border-radius: 8px;
+  max-width: 860px;
+  width: 100%;
+  max-height: 88vh;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.water-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: #18244c;
+  color: #fff;
+  gap: 8px;
+}
+
+.water-modal__scroll {
+  overflow: auto;
+  flex: 1;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  .water-modal {
+    padding: 8px;
+  }
+  .water-modal__dialog {
+    max-height: 92vh;
+    max-height: 92dvh;
+  }
+  .water-modal__head {
+    padding: 10px 12px;
+  }
+}
+

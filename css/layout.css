@@ -36,16 +36,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-sm);
-  background-color: var(--color-sand);
-  color: var(--color-primary);
+  background-color: var(--color-white);
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
-.brand-logo svg {
-  width: 18px;
-  height: 18px;
+.brand-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .brand-title {
@@ -169,18 +172,30 @@
 }
 
 @media (max-width: 560px) {
+  .top-bar__brand {
+    gap: 6px;
+  }
+
   .brand-title {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-bar__actions {
+    gap: 4px;
+    flex-shrink: 0;
   }
 
   #connection-status-text,
   #btn-help,
+  #btn-toggle-tasks,
   .user-placeholder {
     display: none;
   }
 
   .status-pill {
-    padding: 6px;
+    padding: 5px;
   }
 }
 

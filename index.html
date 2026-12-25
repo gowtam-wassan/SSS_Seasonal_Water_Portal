@@ -18,9 +18,26 @@
   <link rel="stylesheet" href="css/legend.css" />
   <link rel="stylesheet" href="css/export.css" />
   <link rel="stylesheet" href="css/acasa.css" />
+  <link rel="stylesheet" href="css/methodology.css" />
 </head>
 
 <body>
+  <!-- Startup Splash Screen -->
+  <div id="portal-splash" class="portal-splash" role="status" aria-label="Loading Sri Sathya Sai District Seasonal Water Analysis">
+    <div class="portal-splash__card">
+      <div class="portal-splash__logo">
+        <img src="logo.png" alt="Sri Sathya Sai District Logo" />
+      </div>
+      <h1 class="portal-splash__title">Sri Sathya Sai District</h1>
+      <p class="portal-splash__subtitle">Seasonal Water Analysis</p>
+      <p class="portal-splash__meta">Andhra Pradesh &bull; Geospatial Web GIS Portal</p>
+      <div class="portal-splash__bar">
+        <div class="portal-splash__bar-fill"></div>
+      </div>
+      <div class="portal-splash__status">Loading map &amp; hydrological layers...</div>
+    </div>
+  </div>
+
   <div id="app" class="app-shell">
     <!-- TOP BAR -->
     <header class="top-bar" role="banner">
@@ -30,7 +47,7 @@
           <i data-lucide="menu"></i>
         </button>
         <div class="brand-logo" title="SSS Water GIS Portal" aria-label="SSS Water GIS Portal">
-          <i data-lucide="globe"></i>
+          <img src="logo.png" alt="SSS Water GIS Portal Logo" />
         </div>
         <span class="brand-title">SSS Water GIS Portal</span>
       </div>
@@ -42,6 +59,12 @@
       </div>
 
       <div class="top-bar__actions">
+        <button id="btn-methodology" class="nav-pill-btn" type="button"
+          aria-label="Seasonal Water Mapping Methodology" title="Seasonal Water Mapping Methodology">
+          <i data-lucide="book-open"></i>
+          <span>Methodology</span>
+        </button>
+
         <div id="connection-status" class="status-pill status-pill--checking" role="status" aria-live="polite"
           title="Local data status">
           <span class="status-dot"></span>
@@ -192,8 +215,8 @@
           <span id="coord-display">Lon: -- , Lat: --</span>
           <span id="aoi-area-display" class="aoi-badge hidden">AOI: --</span>
           <select id="aoi-unit-select" class="aoi-unit-select hidden" aria-label="Area unit">
-            <option value="ha" selected>Hectares (ha)</option>
-            <option value="acres">Acres (ac)</option>
+            <option value="acres" selected>Acres (ac)</option>
+            <option value="ha">Hectares (ha)</option>
             <option value="sqkm">Sq. Km (km²)</option>
             <option value="sqm">Sq. Meters (m²)</option>
           </select>
@@ -294,7 +317,7 @@
   <script src="assets/vendor/node_modules/maplibre-gl/dist/maplibre-gl.js"></script>
   <script src="assets/vendor/node_modules/jspdf/dist/jspdf.umd.min.js"></script>
   <script src="assets/vendor/node_modules/lucide/dist/umd/lucide.min.js"></script>
-  <script type="module" src="js/app.js?v=24"></script>
+  <script type="module" src="js/app.js?v=31"></script>
 </body>
 
 </html>
