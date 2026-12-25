@@ -136,6 +136,40 @@ export class LocationFilter {
     return this.waterByKey.get(key) || null;
   }
 
+  findVillageAtPoint(lng, lat) {
+    const pointInRing = (x, y, ring) => {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0], yi = ring[i][1];
+        const xj = ring[j][0], yj = ring[j][1];
+        const intersect = yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi + 1e-15) + xi;
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    };
+    const pointInPoly = (x, y, coords) => {
+      if (!coords || !coords.length || !pointInRing(x, y, coords[0])) return false;
+      for (let i = 1; i < coords.length; i++) {
+        if (pointInRing(x, y, coords[i])) return false;
+      }
+      return true;
+    };
+
+    for (const f of this.villageFeatures) {
+      const g = f?.geometry;
+      if (!g) continue;
+      if (g.type === "Polygon" && pointInPoly(lng, lat, g.coordinates)) {
+        return f;
+      }
+      if (g.type === "MultiPolygon") {
+        for (const poly of g.coordinates) {
+          if (pointInPoly(lng, lat, poly)) return f;
+        }
+      }
+    }
+    return null;
+  }
+
   _setSelectOptions(selectEl, values, placeholder, defaultValue = "") {
     if (!selectEl) return;
     const prev = selectEl.value;

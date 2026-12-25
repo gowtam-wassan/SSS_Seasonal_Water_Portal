@@ -10,7 +10,7 @@ import { DrawingManager } from "./drawing.js?v=12";
 import { initExportPanel } from "./export.js?v=29";
 import { LayerCatalog } from "./layer-catalog.js?v=19";
 import { LayerManager } from "./layer-manager.js?v=21";
-import { LocationFilter } from "./location-filter.js?v=31";
+import { LocationFilter } from "./location-filter.js?v=33";
 import { initMap } from "./map.js?v=19";
 import { initMethodologyModal, initSplashScreen } from "./methodology.js?v=32";
 import { showToast } from "./notifications.js";
@@ -304,13 +304,32 @@ document.addEventListener("DOMContentLoaded", () => {
     map.on("click", async (e) => {
       if (drawing.isDrawing()) return;
       const interactiveIds = layerManager.getInteractiveLayerIds();
+      const bbox = [
+        [e.point.x - 5, e.point.y - 5],
+        [e.point.x + 5, e.point.y + 5],
+      ];
       const features =
         interactiveIds.length > 0
-          ? map.queryRenderedFeatures(e.point, { layers: interactiveIds })
+          ? map.queryRenderedFeatures(bbox, { layers: interactiveIds })
           : [];
       const rasterHits = await layerManager.queryActiveRastersAt(e.lngLat.lng, e.lngLat.lat);
 
-      if ((!features || features.length === 0) && rasterHits.length === 0) return;
+      // Check if Seasonal Water (2026) or LULC raster tile layers are active
+      const hasSeasonalWater = layerManager.activeLayers.has("seasonal_water_2026");
+      const clickedVillageFeat = hasSeasonalWater
+        ? window.portalFilter?.findVillageAtPoint(e.lngLat.lng, e.lngLat.lat)
+        : null;
+      const clickedWaterStats = clickedVillageFeat
+        ? window.portalFilter?.getVillageWaterStats(clickedVillageFeat.properties)
+        : null;
+
+      if (
+        (!features || features.length === 0) &&
+        rasterHits.length === 0 &&
+        !clickedWaterStats
+      ) {
+        return;
+      }
 
       // Group first hit per active layer, prioritizing clicked thematic layers over block boundary
       const seenLayers = new Set();
@@ -323,8 +342,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const nonBlockHits = allHits.filter((f) => !f.layer.id.includes("mandal_boundaries"));
-      const orderedHits =
-        nonBlockHits.length > 0 || rasterHits.length > 0 ? nonBlockHits : allHits;
+      const hasThematicData =
+        nonBlockHits.length > 0 || rasterHits.length > 0 || Boolean(clickedWaterStats);
+      const orderedHits = hasThematicData ? nonBlockHits : allHits;
 
       orderedHits.sort((a, b) => {
         const aIsVillage = a.layer.id.includes("village_boundaries") ? 1 : 0;
@@ -342,15 +362,33 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       }
 
-      // Sync Active Layer inspector box to the top clicked layer
-      if (orderedHits.length > 0) {
-        const topBaseId = orderedHits[0].layer.id
+      // Only update Active Layer inspector to a clicked thematic/village layer (never revert to block boundary when other layers are active)
+      if (nonBlockHits.length > 0) {
+        const topBaseId = nonBlockHits[0].layer.id
           .replace(/^local-layer-/, "")
           .replace(/-(fill|line|circle)$/, "");
         const topAsset = layerManager.activeLayers.get(topBaseId)?.asset;
         if (topAsset) {
           layerManager.selectLayer(topAsset);
         }
+      } else if (allHits.length > 0 && layerManager.activeLayers.size <= 1) {
+        const topAsset = layerManager.activeLayers.get("mandal_boundaries")?.asset;
+        if (topAsset) layerManager.selectLayer(topAsset);
+      }
+
+      if (hasSeasonalWater && clickedWaterStats) {
+        const toAc = (ha) => (ha * 2.47105381).toFixed(2);
+        const vp = clickedVillageFeat.properties || {};
+        sections.push(`<div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #e5e7eb;">
+          <strong>Seasonal Water (2026)</strong>
+          <div style="font-size:11px;color:#5c6575;">${vp.village || ""} (${vp.subdistric || vp.block || ""})</div>
+          <table style="border-collapse:collapse;font-size:12px;margin-top:4px;width:100%;">
+            <tr><td style="padding:2px 8px 2px 0;color:#5c6575;">Kharif Water</td><td style="padding:2px 0;font-weight:600;text-align:right;">${toAc(clickedWaterStats.kharif_ha)} ac</td></tr>
+            <tr><td style="padding:2px 8px 2px 0;color:#5c6575;">Kharif &amp; Rabi</td><td style="padding:2px 0;font-weight:600;text-align:right;">${toAc(clickedWaterStats.kharif_rabi_ha)} ac</td></tr>
+            <tr><td style="padding:2px 8px 2px 0;color:#5c6575;">Kharif, Rabi &amp; Zaid</td><td style="padding:2px 0;font-weight:600;text-align:right;">${toAc(clickedWaterStats.zaid_ha)} ac</td></tr>
+            <tr><td style="padding:2px 8px 2px 0;color:#18244c;font-weight:600;">Total Water</td><td style="padding:2px 0;font-weight:700;color:#0369a1;text-align:right;">${toAc(clickedWaterStats.total_ha)} ac</td></tr>
+          </table>
+        </div>`);
       }
 
       for (const rh of rasterHits) {
